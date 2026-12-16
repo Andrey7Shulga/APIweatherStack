@@ -25,7 +25,8 @@ public class ApiCore {
         query.put("access_key", key);
         query.put("query", city);
 
-        log.debug("Access Key: {}", key);
+        log.debug("Access Key: {}",
+                key == null || key.isBlank() ? "(empty)" : "(provided)");
         log.debug("City: {}", city);
         log.debug("Endpoint: {}", endpoint);
 

@@ -29,21 +29,28 @@ public class MyStepdefs {
     private static final String key = ConfigReader.getInstance().getProperty("key");
 
 
-    public MyStepdefs() {apiCore = new ApiCore();}
+    public MyStepdefs() {
+        apiCore = new ApiCore();
+    }
 
     @Given("{string} city weather info received")
     public void cityWeatherInfoReceived(String city) {
         response = apiCore.getWeatherForACityWithKey(city, Endpoints.getCurrent(), key);
     }
 
-    @Given("A request to endpoint {string} with key {string} for {string} city has sent")
-    public void aRequestToEndpointWithKeyForCityHasSent(String endpoint, String key, String city) {
-        response = apiCore.getWeatherForACityWithKey(city, endpoint, key);
+    @When("A request to endpoint {string} with key type {string} for {string} city has sent")
+    public void aRequestToEndpointWithKeyTypeForCityHasSent(
+        String endpoint, String keyType, String city
+    ) {
+
+        String requestKey = "missing".equalsIgnoreCase(keyType) ? "" : key;
+
+        response = apiCore.getWeatherForACityWithKey(city, endpoint, requestKey);
     }
 
     @When("Status code is equal {int}")
     public void status_code_is_equal(int int1) {
-        log.debug("Status code: {}",response.statusCode());
+        log.debug("Status code: {}", response.statusCode());
         Assert.assertEquals(int1, response.statusCode());
     }
 
@@ -85,7 +92,7 @@ public class MyStepdefs {
         }
     }
 
-    private void checkAndLogDataDistinctions (City city) {
+    private void checkAndLogDataDistinctions(City city) {
         if (!Objects.equals(currentWeatherResponse.location.name, city.getName())) {
             log.info("{} City's name: expected - {}, actual - {}", city.getName(), city.getName(), currentWeatherResponse.location.name);
         }
