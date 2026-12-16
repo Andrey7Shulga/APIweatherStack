@@ -157,6 +157,7 @@
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
                         <includes>
+                            <include>**/*Test.java</include>
                             <include>**/TestRunner*.java</include>
                         </includes>
                         <testFailureIgnore>false</testFailureIgnore>

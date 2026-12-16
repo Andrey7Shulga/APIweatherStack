@@ -1,6 +1,5 @@
 package steps;
 
-import config.ConfigReader;
 import dto.request.City;
 import dto.response.CurrentWeatherResponse;
 import io.cucumber.java.en.Given;
@@ -26,7 +25,6 @@ public class MyStepdefs {
     private final ApiCore apiCore;
     private static Response response;
     private static CurrentWeatherResponse currentWeatherResponse;
-    private static final String key = ConfigReader.getInstance().getProperty("key");
 
 
     public MyStepdefs() {
@@ -35,7 +33,7 @@ public class MyStepdefs {
 
     @Given("{string} city weather info received")
     public void cityWeatherInfoReceived(String city) {
-        response = apiCore.getWeatherForACityWithKey(city, Endpoints.getCurrent(), key);
+        response = apiCore.getWeatherForACity(city, Endpoints.getCurrent());
     }
 
     @When("A request to endpoint {string} with key type {string} for {string} city has sent")
@@ -43,9 +41,11 @@ public class MyStepdefs {
         String endpoint, String keyType, String city
     ) {
 
-        String requestKey = "missing".equalsIgnoreCase(keyType) ? "" : key;
-
-        response = apiCore.getWeatherForACityWithKey(city, endpoint, requestKey);
+        if ("missing".equalsIgnoreCase(keyType)) {
+            response = apiCore.getWeatherForACityWithKey(city, endpoint, "");
+        } else {
+            response = apiCore.getWeatherForACity(city, endpoint);
+        }
     }
 
     @When("Status code is equal {int}")
@@ -69,7 +69,7 @@ public class MyStepdefs {
 
     @Then("A response by {string} matches current weather object")
     public void aResponseMatchesCurrentWeatherObject(String city) {
-        RestResponseInt<CurrentWeatherResponse> resp = apiCore.getWeatherForACityAsObject(city, Endpoints.getCurrent(), key);
+        RestResponseInt<CurrentWeatherResponse> resp = apiCore.getWeatherForACityAsObject(city, Endpoints.getCurrent());
         Assert.assertTrue(resp.isSuccessful());
         currentWeatherResponse = resp.getBody();
         Assert.assertEquals(city, currentWeatherResponse.location.name);

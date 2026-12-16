@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 public class AllureRestAssuredFilter implements Filter {
 
     private static final Pattern SECRET_PARAMETER = Pattern.compile(
-            "(?i)([?&](access_key|api_key|token|authorization)=)([^&]*)"
+            "(?i)([?&])(access_key|api_key|token|authorization)=([^&\\s]+)"
     );
 
     @Override
@@ -70,7 +70,7 @@ public class AllureRestAssuredFilter implements Filter {
 
     private String maskSecrets(String uri) {
         Matcher matcher = SECRET_PARAMETER.matcher(uri);
-        return matcher.replaceAll("$1***");
+        return matcher.replaceAll("$1$2=***");
     }
 
     private String extractAccessKey(String uri) {

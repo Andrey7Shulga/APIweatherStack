@@ -1,6 +1,6 @@
 package weatherService;
 
-import config.ConfigReader;
+import config.WeatherstackConfig;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
@@ -13,25 +13,24 @@ import org.slf4j.LoggerFactory;
 
 public class RequestSpec {
 
-    private static final Logger log = LoggerFactory.getLogger(RequestSpec.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(RequestSpec.class);
 
-    private final static String BASE_URI = ConfigReader.getInstance().getProperty("base_uri");
-    private final static String APP_HEADER_JSON = ConfigReader.getInstance().getProperty("app_header_json");
+    public static RequestSpecification baseRequestSpecJson(WeatherstackConfig config) {
 
-    public static RequestSpecification baseRequestSpecJson() {
-
-        log.debug("BASE_URI: {}", BASE_URI);
-        log.debug("APP_HEADER: {}", APP_HEADER_JSON);
+        log.debug("BASE_URI: {}", config.getBaseUri());
+        log.debug("APP_HEADER: {}", config.getAcceptHeader());
 
         return new RequestSpecBuilder()
                 .setRelaxedHTTPSValidation()
                 .setContentType(ContentType.JSON)
-                .setBaseUri(BASE_URI)
-                .addHeader("accept", APP_HEADER_JSON)
-                .addFilter(new ResponseLoggingFilter(SafeLoggingPrintStream.getInstance()))
-                .addFilter(new RequestLoggingFilter(SafeLoggingPrintStream.getInstance()))
+                .setBaseUri(config.getBaseUri())
+                .addHeader("accept", config.getAcceptHeader())
+                .addFilter(new ResponseLoggingFilter(
+                        SafeLoggingPrintStream.getInstance()))
+                .addFilter(new RequestLoggingFilter(
+                        SafeLoggingPrintStream.getInstance()))
                 .addFilter(new AllureRestAssuredFilter())
                 .build();
     }
-
 }
