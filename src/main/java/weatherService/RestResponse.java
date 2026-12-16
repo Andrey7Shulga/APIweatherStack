@@ -50,9 +50,7 @@ public class RestResponse<T> implements RestResponseInt<T> {
             this.e = e;
             throw new RuntimeException(
                     "Failed to deserialize API response. HTTP status: "
-                            + response.getStatusCode()
-                            + ", response body: "
-                            + response.getBody().asString(),
+                            + response.getStatusCode(),
                     e
             );
         }

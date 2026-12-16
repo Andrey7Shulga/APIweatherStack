@@ -7,6 +7,7 @@ import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import filters.AllureRestAssuredFilter;
+import filters.SafeLoggingPrintStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,8 +28,8 @@ public class RequestSpec {
                 .setContentType(ContentType.JSON)
                 .setBaseUri(BASE_URI)
                 .addHeader("accept", APP_HEADER_JSON)
-                .addFilter(new ResponseLoggingFilter())
-                .addFilter(new RequestLoggingFilter())
+                .addFilter(new ResponseLoggingFilter(SafeLoggingPrintStream.getInstance()))
+                .addFilter(new RequestLoggingFilter(SafeLoggingPrintStream.getInstance()))
                 .addFilter(new AllureRestAssuredFilter())
                 .build();
     }

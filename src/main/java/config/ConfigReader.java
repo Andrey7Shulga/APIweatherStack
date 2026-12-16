@@ -1,7 +1,6 @@
 package config;
 
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Properties;
@@ -16,10 +15,11 @@ public class ConfigReader {
         properties = new Properties();
         try (BufferedReader reader = new BufferedReader(new FileReader(propertyFilePath))) {
             properties.load(reader);
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException("Configuration properties are not found at " + propertyFilePath, e.fillInStackTrace());
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new IllegalStateException(
+                    "Failed to load configuration properties from: " + propertyFilePath,
+                    e
+            );
         }
     }
 

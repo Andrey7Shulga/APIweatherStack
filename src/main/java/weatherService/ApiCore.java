@@ -7,7 +7,7 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import filters.SafeLoggingPrintStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,7 +18,11 @@ public class ApiCore {
     private static final Logger log = LoggerFactory.getLogger(ApiCore.class);
 
     public Response getWeatherForACityWithKey (String city, String endpoint, String key) {
-        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
+        RestAssured.config = RestAssured.config()
+                .logConfig(RestAssured.config().getLogConfig()
+                        .defaultStream(SafeLoggingPrintStream.getInstance())
+                        .enableLoggingOfRequestAndResponseIfValidationFails());
+
         RequestSpecification requestSpecification = RequestSpec.baseRequestSpecJson();
 
         Map<String, String> query = new HashMap<>();
