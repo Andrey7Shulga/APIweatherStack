@@ -4,6 +4,7 @@ import io.restassured.response.Response;
 
 /**
  * A wrapper class to operate with various types of Response object
+ *
  * @param <T>
  */
 public class RestResponse<T> implements RestResponseInt<T> {
@@ -13,9 +14,9 @@ public class RestResponse<T> implements RestResponseInt<T> {
 
     public RestResponse(Class<T> t, Response response) {
         this.response = response;
-        try{
+        try {
             this.data = t.getDeclaredConstructor().newInstance();
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("The Response POJO must have a default constructor.");
         }
     }
@@ -41,11 +42,12 @@ public class RestResponse<T> implements RestResponseInt<T> {
         return response;
     }
 
+    @SuppressWarnings("unchecked")
     public T getBody() {
         try {
             data = (T) response.getBody().as(data.getClass());
-        }catch (Exception e) {
-            this.e=e;
+        } catch (Exception e) {
+            this.e = e;
         }
         return data;
     }
