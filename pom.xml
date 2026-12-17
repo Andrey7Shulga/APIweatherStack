@@ -11,9 +11,9 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
-        <maven-surefire-plugin.version>2.20</maven-surefire-plugin.version>
-        <aspectj.version>1.9.7</aspectj.version>
-        <allure-junit4.version>2.17.2</allure-junit4.version>
+        <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
+        <aspectj.version>1.9.21.2</aspectj.version>
+        <allure.version>2.17.2</allure.version>
         <junit-jupiter.version>5.10.2</junit-jupiter.version>
         <io.rest-assured.version>4.4.0</io.rest-assured.version>
         <io.cucumber.version>4.8.0</io.cucumber.version>
@@ -51,12 +51,12 @@
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-junit4</artifactId>
-            <version>${allure-junit4.version}</version>
+            <version>${allure.version}</version>
         </dependency>
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-cucumber4-jvm</artifactId>
-            <version>2.17.2</version>
+            <version>${allure.version}</version>
         </dependency>
 
         <!--REST Assured 4 -->
@@ -168,7 +168,8 @@
                         <argLine>
                             -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                             -Dcucumber.options="--plugin io.qameta.allure.cucumber4jvm.AllureCucumber4Jvm"
-                        </argLine>                        <properties>
+                        </argLine>
+                        <properties>
                             <property>
                                 <name>listener</name>
                                 <value>io.qameta.allure.junit4.AllureJunit4</value>
