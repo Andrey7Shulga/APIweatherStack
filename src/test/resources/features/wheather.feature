@@ -9,7 +9,7 @@ Feature: End to End Test for WeatherStack API
 
   Scenario Outline: Checking weather info data
     Given "<city>" city weather info received
-    When A response by "<city>" matches current weather object
+    Then A response matches current weather object
     Then Checking out the city "<city>" data
 
     Examples:

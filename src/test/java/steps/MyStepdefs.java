@@ -68,8 +68,8 @@ public class MyStepdefs {
         assertEquals(expected, actual);
     }
 
-    @Then("A response by {string} matches current weather object")
-    public void aResponseMatchesCurrentWeatherObject(String city) {
+    @Then("A response matches current weather object")
+    public void aResponseMatchesCurrentWeatherObject() {
 
         assertNotNull(response, "HTTP response must not be null");
 
@@ -93,12 +93,6 @@ public class MyStepdefs {
                 () -> assertNotNull(
                         currentWeatherResponse.location,
                         "Location must not be null"
-                ),
-
-                () -> assertEquals(
-                        city,
-                        currentWeatherResponse.location.name,
-                        "City name mismatch"
                 )
         );
     }
@@ -111,14 +105,14 @@ public class MyStepdefs {
         City london = new City("London", "United Kingdom", "51.517", "-0.106");
 
         switch (cityName) {
-            case "Tokyo" -> checkAndLogDataDistinctions(tokyo);
-            case "Paris" -> checkAndLogDataDistinctions(paris);
-            case "London" -> checkAndLogDataDistinctions(london);
+            case "Tokyo" -> assertCityLocationMatches(tokyo);
+            case "Paris" -> assertCityLocationMatches(paris);
+            case "London" -> assertCityLocationMatches(london);
             default -> fail("No reference data for city: " + cityName);
         }
     }
 
-    private void checkAndLogDataDistinctions(City city) {
+    private void assertCityLocationMatches(City city) {
 
         assertNotNull(currentWeatherResponse, "Weather response must not be null");
         assertNotNull(currentWeatherResponse.location, "Location must not be null");
