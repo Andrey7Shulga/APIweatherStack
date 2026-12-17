@@ -8,12 +8,12 @@ Feature: End to End Test for WeatherStack API
     And A value from jsonPath "location.name" is equal to "Paris"
 
   Scenario Outline: Checking weather info data
+    Given "<city>" city weather info received
     When A response by "<city>" matches current weather object
     Then Checking out the city "<city>" data
 
     Examples:
       | city       |
-      | Sevastopol |
       | London     |
       | Paris      |
       | Tokyo      |

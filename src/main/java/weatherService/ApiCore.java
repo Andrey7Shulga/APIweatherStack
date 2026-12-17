@@ -5,6 +5,7 @@ import dto.response.CurrentWeatherResponse;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import io.restassured.filter.Filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import filters.SafeLoggingPrintStream;
@@ -21,8 +22,15 @@ public class ApiCore {
 
     private final WeatherstackConfig config;
 
+    private final Filter[] additionalFilters;
+
     public ApiCore() {
+        this(new Filter[0]);
+    }
+
+    public ApiCore(Filter... additionalFilters) {
         this.config = new WeatherstackConfig();
+        this.additionalFilters = additionalFilters;
     }
 
     public Response getWeatherForACityWithKey(
@@ -34,7 +42,7 @@ public class ApiCore {
                         .enableLoggingOfRequestAndResponseIfValidationFails());
 
         RequestSpecification requestSpecification =
-                RequestSpec.baseRequestSpecJson(config);
+                RequestSpec.baseRequestSpecJson(config, additionalFilters);
 
         Map<String, String> query = new HashMap<>();
         query.put("access_key", key);

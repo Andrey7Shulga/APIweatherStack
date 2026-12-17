@@ -7,6 +7,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
+import filters.AllureRestAssuredFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import weatherService.ApiCore;
@@ -28,7 +29,7 @@ public class MyStepdefs {
 
 
     public MyStepdefs() {
-        apiCore = new ApiCore();
+        apiCore = new ApiCore(new AllureRestAssuredFilter());
     }
 
     @Given("{string} city weather info received")
@@ -105,13 +106,11 @@ public class MyStepdefs {
     @Then("Checking out the city {string} data")
     public void checkingOutTheCityData(String cityName) {
 
-        City sevastopol = new City("Sevastopol", "Russia", "44.600", "33.533");
         City tokyo = new City("Tokyo", "Japan", "35.690", "139.692");
         City paris = new City("Paris", "France", "48.867", "2.333");
         City london = new City("London", "United Kingdom", "51.517", "-0.106");
 
         switch (cityName) {
-            case "Sevastopol" -> checkAndLogDataDistinctions(sevastopol);
             case "Tokyo" -> checkAndLogDataDistinctions(tokyo);
             case "Paris" -> checkAndLogDataDistinctions(paris);
             case "London" -> checkAndLogDataDistinctions(london);

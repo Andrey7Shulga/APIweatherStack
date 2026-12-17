@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 public final class SafeLoggingPrintStream {
 
     private static final Pattern SECRET_PARAMETER = Pattern.compile(
-            "(?i)([?&])(access_key|api_key|token|authorization)=([^&\\s]+)"
+            "(?i)(access_key=)([^&,\\s]+)"
     );
 
     private static final PrintStream INSTANCE = new PrintStream(
@@ -69,7 +69,7 @@ public final class SafeLoggingPrintStream {
             String line = buffer.toString(StandardCharsets.UTF_8);
 
             String safeLine = SECRET_PARAMETER.matcher(line)
-                    .replaceAll("$1$2=***");
+                    .replaceAll("$1***");
 
             original.print(safeLine);
             buffer.reset();
