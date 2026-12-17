@@ -1,5 +1,6 @@
 package dto.response;
 
+import java.math.BigDecimal;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -14,7 +15,7 @@ public class Current {
     public Integer wind_degree;
     public String wind_dir;
     public Integer pressure;
-    public Integer precip;
+    public BigDecimal precip;
     public Integer humidity;
     public Integer cloudcover;
     public Integer feelslike;

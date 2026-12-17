@@ -8,17 +8,21 @@ import io.restassured.response.Response;
  * @param <T>
  */
 public class RestResponse<T> implements RestResponseInt<T> {
-    private T data;
+    private final Class<T> dataClass;
     private final Response response;
     private Exception e;
 
     public RestResponse(Class<T> t, Response response) {
-        this.response = response;
-        try {
-            this.data = t.getDeclaredConstructor().newInstance();
-        } catch (Exception e) {
-            throw new RuntimeException("The Response POJO must have a default constructor.");
+        if (t == null) {
+            throw new IllegalArgumentException("Response class must not be null.");
         }
+
+        if (response == null) {
+            throw new IllegalArgumentException("Response must not be null.");
+        }
+
+        this.dataClass = t;
+        this.response = response;
     }
 
     public String getContent() {
@@ -31,7 +35,7 @@ public class RestResponse<T> implements RestResponseInt<T> {
 
     public boolean isSuccessful() {
         int code = response.getStatusCode();
-        return code == 200 || code == 201 || code == 202 || code == 203 || code == 204 || code == 205;
+        return code >= 200 && code < 300;
     }
 
     public String getStatusDescription() {
@@ -42,10 +46,9 @@ public class RestResponse<T> implements RestResponseInt<T> {
         return response;
     }
 
-    @SuppressWarnings("unchecked")
     public T getBody() {
         try {
-            data = (T) response.getBody().as(data.getClass());
+            return response.getBody().as(dataClass);
         } catch (Exception e) {
             this.e = e;
             throw new RuntimeException(
@@ -54,7 +57,6 @@ public class RestResponse<T> implements RestResponseInt<T> {
                     e
             );
         }
-        return data;
     }
 
     public Exception getException() {

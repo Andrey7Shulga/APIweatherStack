@@ -7,24 +7,24 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
-import org.junit.Assert;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import weatherService.ApiCore;
 import weatherService.Endpoints;
 import weatherService.RestResponseInt;
 
-import java.util.Objects;
+import java.math.BigDecimal;
 
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MyStepdefs {
 
     private static final Logger log = LoggerFactory.getLogger(MyStepdefs.class);
 
     private final ApiCore apiCore;
-    private static Response response;
-    private static CurrentWeatherResponse currentWeatherResponse;
+    private Response response;
+    private CurrentWeatherResponse currentWeatherResponse;
 
 
     public MyStepdefs() {
@@ -51,7 +51,7 @@ public class MyStepdefs {
     @When("Status code is equal {int}")
     public void status_code_is_equal(int int1) {
         log.debug("Status code: {}", response.statusCode());
-        Assert.assertEquals(int1, response.statusCode());
+        assertEquals(int1, response.statusCode(), "Invalid statusCode");
     }
 
     @When("Response of current weather has the expected Json schema from a file {string}")
@@ -64,55 +64,93 @@ public class MyStepdefs {
     public void a_value_from_json_path_is_equal_to(String path, String expected) {
         log.debug("JsoPath: {}", path);
         String actual = JsonPath.from(response.asString()).getString(path);
-        Assert.assertEquals(expected, actual);
+        assertEquals(expected, actual);
     }
 
     @Then("A response by {string} matches current weather object")
     public void aResponseMatchesCurrentWeatherObject(String city) {
-        RestResponseInt<CurrentWeatherResponse> resp = apiCore.getWeatherForACityAsObject(city, Endpoints.getCurrent());
-        Assert.assertTrue(resp.isSuccessful());
+
+        assertNotNull(response, "HTTP response must not be null");
+
+        RestResponseInt<CurrentWeatherResponse> resp =
+                new weatherService.RestResponse<>(CurrentWeatherResponse.class, response);
+
         currentWeatherResponse = resp.getBody();
-        Assert.assertEquals(city, currentWeatherResponse.location.name);
+
+        assertAll("Current weather response validation",
+
+                () -> assertTrue(
+                        resp.isSuccessful(),
+                        "Unexpected HTTP status: " + resp.getStatusCode()
+                ),
+
+                () -> assertNotNull(
+                        currentWeatherResponse,
+                        "Weather response body must not be null"
+                ),
+
+                () -> assertNotNull(
+                        currentWeatherResponse.location,
+                        "Location must not be null"
+                ),
+
+                () -> assertEquals(
+                        city,
+                        currentWeatherResponse.location.name,
+                        "City name mismatch"
+                )
+        );
     }
 
     @Then("Checking out the city {string} data")
     public void checkingOutTheCityData(String cityName) {
 
-        City sevastopol = new City("Sevastopol", "Russia", "44.600", "33.533", 10, 15, 980);
-        City tokyo = new City("Tokyo", "Japan", "35.690", "139.692", 6, 15, 1010);
-        City paris = new City("Paris", "France", "48.867", "2.333", 8, 9, 952);
-        City london = new City("London", "United Kingdom", "51.517", "-0.106", 6, 14, 993);
+        City sevastopol = new City("Sevastopol", "Russia", "44.600", "33.533");
+        City tokyo = new City("Tokyo", "Japan", "35.690", "139.692");
+        City paris = new City("Paris", "France", "48.867", "2.333");
+        City london = new City("London", "United Kingdom", "51.517", "-0.106");
 
         switch (cityName) {
             case "Sevastopol" -> checkAndLogDataDistinctions(sevastopol);
             case "Tokyo" -> checkAndLogDataDistinctions(tokyo);
             case "Paris" -> checkAndLogDataDistinctions(paris);
             case "London" -> checkAndLogDataDistinctions(london);
-            default -> log.debug("Requested city's name {} does not have data to compare", cityName);
+            default -> fail("No reference data for city: " + cityName);
         }
     }
 
     private void checkAndLogDataDistinctions(City city) {
-        if (!Objects.equals(currentWeatherResponse.location.name, city.getName())) {
-            log.info("{} City's name: expected - {}, actual - {}", city.getName(), city.getName(), currentWeatherResponse.location.name);
-        }
-        if (!Objects.equals(currentWeatherResponse.location.country, city.getCountry())) {
-            log.info("{} City's country: expected - {}, actual - {}", city.getName(), city.getCountry(), currentWeatherResponse.location.country);
-        }
-        if (!Objects.equals(currentWeatherResponse.location.lat, city.getLat())) {
-            log.info("{} City's lat: expected - {}, actual - {}", city.getName(), city.getLat(), currentWeatherResponse.location.lat);
-        }
-        if (!Objects.equals(currentWeatherResponse.location.lon, city.getLon())) {
-            log.info("{} City's lon: expected - {}, actual - {}", city.getName(), city.getLon(), currentWeatherResponse.location.lon);
-        }
-        if (!Objects.equals(currentWeatherResponse.current.temperature, city.getTemperature())) {
-            log.info("{} City's temperature: expected - {}, actual - {}", city.getName(), city.getTemperature(), currentWeatherResponse.current.temperature);
-        }
-        if (!Objects.equals(currentWeatherResponse.current.wind_speed, city.getWind_speed())) {
-            log.info("{} City's wind speed: expected - {}, actual - {}", city.getName(), city.getWind_speed(), currentWeatherResponse.current.wind_speed);
-        }
-        if (!Objects.equals(currentWeatherResponse.current.pressure, city.getPressure())) {
-            log.info("{} City's pressure: expected - {}, actual - {}", city.getName(), city.getPressure(), currentWeatherResponse.current.pressure);
-        }
+
+        assertNotNull(currentWeatherResponse, "Weather response must not be null");
+        assertNotNull(currentWeatherResponse.location, "Location must not be null");
+
+        assertAll("City location: " + city.getName(),
+
+                () -> assertEquals(
+                        city.getName(),
+                        currentWeatherResponse.location.name,
+                        "City name mismatch"
+                ),
+
+                () -> assertEquals(
+                        city.getCountry(),
+                        currentWeatherResponse.location.country,
+                        "Country mismatch"
+                ),
+
+                () -> assertEquals(
+                        0,
+                        new BigDecimal(city.getLat())
+                                .compareTo(new BigDecimal(currentWeatherResponse.location.lat)),
+                        "Latitude mismatch"
+                ),
+
+                () -> assertEquals(
+                        0,
+                        new BigDecimal(city.getLon())
+                                .compareTo(new BigDecimal(currentWeatherResponse.location.lon)),
+                        "Longitude mismatch"
+                )
+        );
     }
 }
